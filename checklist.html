@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Проверка договора оказания услуг</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    textarea {
+      width: 100%;
+      height: 200px;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1e40af;
+    }
+    .result {
+      margin-top: 20px;
+    }
+    .risk {
+      border: 1px solid #e5e7eb;
+      border-left: 5px solid #ef4444;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      background: #fff5f5;
+    }
+    .summary {
+      font-weight: bold;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>Проверка договора оказания услуг</h2>
+  <textarea id="contractText" placeholder="Вставьте текст договора..."></textarea>
+  <button onclick="analyze()">Проверить договор</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+function analyze() {
+  const text = document.getElementById("contractText").value.toLowerCase();
+  const resultDiv = document.getElementById("result");
+  resultDiv.innerHTML = "";
+
+  let risks = [];
+
+  function check(condition, title, explanation, recommendation) {
+    if (!condition) {
+      risks.push(`
+        <div class="risk">
+          ⚠️ ${title}<br>
+          📌 ${explanation}<br>
+          💡 ${recommendation}
+        </div>
+      `);
+    }
+  }
+
+  check(/предмет|услуг/.test(text), "Отсутствует предмет договора", "Неясно, какие услуги оказываются", "Добавьте описание предмета договора");
+  check(/объем|описан/.test(text), "Нет конкретизации услуг", "Непонятен объем обязательств", "Уточните перечень и объем услуг");
+  check(/срок|дата|период/.test(text), "Нет срока оказания услуг", "Может возникнуть неопределенность исполнения", "Укажите сроки оказания услуг");
+  check(/цена|стоимость|вознаграждение/.test(text), "Не указана стоимость", "Невозможно определить оплату", "Добавьте условие о цене");
+  check(/оплат|расчет|предоплат/.test(text), "Нет порядка оплаты", "Могут возникнуть споры по расчетам", "Опишите порядок оплаты");
+  check(/ответственност|штраф|пени|неустойк/.test(text), "Нет ответственности сторон", "Сложно взыскать убытки", "Добавьте ответственность сторон");
+  check(/расторж|отказ/.test(text), "Нет условий расторжения", "Сложности при прекращении договора", "Пропишите порядок расторжения");
+  check(/акт|приемк/.test(text), "Нет порядка приемки услуг", "Споры по факту оказания услуг", "Добавьте порядок приемки");
+  check(/форс|непреодолим/.test(text), "Нет форс-мажора", "Нет защиты при чрезвычайных обстоятельствах", "Добавьте форс-мажор");
+  check(/спор|суд|подсудност/.test(text), "Нет порядка разрешения споров", "Неопределенность юрисдикции", "Укажите порядок разрешения споров");
+  check(/реквизит|инн|адрес/.test(text), "Нет реквизитов сторон", "Сложно идентифицировать стороны", "Добавьте реквизиты");
+  check(/обязанност|прав/.test(text), "Нет прав и обязанностей", "Неясны обязательства сторон", "Пропишите права и обязанности");
+  check(/конфиденц/.test(text), "Нет конфиденциальности", "Риск раскрытия информации", "Добавьте условие о конфиденциальности");
+  check(/персональн/.test(text), "Нет условий о персональных данных", "Риск нарушения закона о ПД", "Добавьте обработку персональных данных");
+
+  let riskCount = risks.length;
+  let level = "Низкий";
+
+  if (riskCount >= 3 && riskCount <= 6) level = "Средний";
+  if (riskCount >= 7) level = "Высокий";
+
+  resultDiv.innerHTML = `<div class="summary">Общий уровень риска: ${level} (найдено ${riskCount})</div>`;
+
+  if (risks.length === 0) {
+    resultDiv.innerHTML += "<p>Риски не обнаружены</p>";
+  } else {
+    resultDiv.innerHTML += risks.join("");
+  }
+}
+</script>
+</body>
+</html>
